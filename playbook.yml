@@ -1,0 +1,36 @@
+---
+- name: Bootstrap DevOps VPS
+  hosts: vps 
+  become: true
+
+  tasks:
+    - name: Update apt
+      apt:
+        update_cache: yes
+        upgrade: dist
+
+    - name: Install basic packages
+      apt:
+        name:
+          - curl
+          - git
+          - htop
+          - ufw
+        state: present
+    
+    - name: Create a user
+      user:
+        name: "{{ NEW_USER }}"
+        groups: "{{ GROUP }}"
+        shell: "{{ SHELL }}"
+        create_home: yes
+
+    - name: Allow SSH
+      ufw:
+        rule: allow
+        name: OpenSSH
+    
+    - name: Enable firewall
+      ufw: 
+        state: enabled
+        policy: deny
